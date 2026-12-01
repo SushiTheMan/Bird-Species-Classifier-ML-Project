@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+import argparse
+
 from config import FeatureConfig
 from model import build_model
 from utils import extract_features
@@ -12,7 +14,7 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-def main():
+def main(classifier="svm"):
     root = Path(__file__).resolve().parent
     train_csv = root / "train.csv"
     train_dir = root / "train"
@@ -38,7 +40,7 @@ def main():
     first = featurize_train_id(int(train_ids[0]))
     d = int(first.shape[0])
 
-    #Store features for SVM training
+    # Store features for classifier training
     X_train = np.empty((len(train_ids), d), dtype=np.float32)
     X_train[0] = first
 
@@ -47,7 +49,7 @@ def main():
         X_train[idx] = feat
 
     # Train model
-    model = build_model()
+    model = build_model(classifier)
     model.fit(X_train, labels)
 
     # Create result.csv - results from analyzing data in the train folder
@@ -72,4 +74,6 @@ def main():
     print(f"Done. Wrote: {out_csv}")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Classify bird species from audio clips")
+    parser.add_argument("--classifier", choices=("svm", "torch"), default="svm")
+    main(parser.parse_args().classifier)

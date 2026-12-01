@@ -56,6 +56,23 @@ Run project:
 python main.py
 ```
 
+### PyTorch classifier
+
+To train a small CPU neural network on the same extracted bird-call features,
+install the optional dependency and choose the PyTorch classifier:
+
+```sh
+python -m pip install -r requirements-pytorch.txt
+python main.py --classifier torch
+```
+
+`python main.py` continues to use the existing linear SVM. Both choices read
+`train.csv` and audio files from `train/`, predict on `test/`, and write
+`result.csv`. The PyTorch model uses scaled numeric features, two linear
+layers with ReLU, cross-entropy loss, and Adam. It accepts a dense feature
+matrix and trains on the CPU. The audio files are not included in this GitHub
+repository, so both modes require you to provide `train/` and `test/`.
+
 ## Folder Structure
   ```
   final/
